@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ostream>
+#include <iosfwd>
 
 #include <rb/core/invoke.hpp>
 #include <rb/core/traits/assignable.hpp>
@@ -65,7 +65,7 @@ using IsInputRangeNonStrict = core::And<
     core::IsBooleanTestable<core::DetectedType<impl::EmptyDetector, core::AddLValueRef<R>>>, // if (!r.empty) {}
     core::Not<core::IsVoid<ValueType<R>>>, // auto x = r.front;
     core::IsDetected<impl::PopFrontDetector, core::AddLValueRef<R>> // r.popFront;
-    >;
+>;
 
 template <class R>
 inline constexpr bool isInputRangeNonStrict = IsInputRangeNonStrict<R>::value;
@@ -74,7 +74,7 @@ template <class R>
 using IsInputRange = core::And<
     core::IsDefaultConstructible<R>, // R r;
     IsInputRangeNonStrict<R> // if (!r.empty) {}; auto x = r.front; r.popFront;
-    >;
+>;
 
 template <class R>
 inline constexpr bool isInputRange = IsInputRange<R>::value;
@@ -86,7 +86,7 @@ template <class R>
 using IsForwardRange = core::And<
     IsInputRange<R>,
     core::IsDetectedExact<core::RemoveCvRef<R>, impl::SaveDetector, R> // R s = r.save;
-    >;
+>;
 
 template <class R>
 inline constexpr bool isForwardRange = IsForwardRange<R>::value;
@@ -99,7 +99,7 @@ using IsBidirectionalRange = core::And<
     IsForwardRange<R>,
     core::IsDetectedExact<ValueType<R>, impl::BackDetector, R>, // typeof(r.back) == typeof(r.front);
     HasPopBack<core::AddLValueRef<R>> // r.popBack();
-    >;
+>;
 
 template <class R>
 inline constexpr bool isBidirectionalRange = IsBidirectionalRange<R>::value;
@@ -115,7 +115,7 @@ using IsRandomAccessRange = core::And<
     core::Or<IsBidirectionalRange<R>, core::And<IsForwardRange<R>, IsInfinite<R>>>, //
     core::IsDetectedExact<ValueType<R>, core::OpIndexDetector, R>, // typeof(r[0]) == typeof(r.front)
     core::Or<core::HasSize<R>, IsInfinite<R>> //
-    >;
+>;
 
 template <class R>
 inline constexpr bool isRandomAccessRange = IsRandomAccessRange<R>::value;
@@ -138,7 +138,8 @@ namespace impl {
 	using CanDoPut = core::Or<
 	    HasPutMember<R, E>,
 	    core::And<IsInputRange<R>, core::IsAssignable<ValueType<R>, E>>,
-	    core::IsInvocable<R, E>>;
+	    core::IsInvocable<R, E>
+	>;
 
 	template <class R, class E>
 	constexpr bool isDoPutNothrow() noexcept {
@@ -188,6 +189,7 @@ constexpr void put(R& r, E&& e) noexcept(impl::isDoPutNothrow<R, E>()) {
 }
 
 namespace impl {
+
 	template <class R, class E>
 	using PutDetector = decltype(put(RB_DECLVAL(core::AddLValueRef<R>), RB_DECLVAL(E)));
 
@@ -198,6 +200,7 @@ namespace impl {
 	        && noexcept(put(RB_DECLVAL(R&), RB_DECLVAL(ValueType<E>)))
 	        && noexcept(empty(RB_DECLVAL(E)))
 	        && noexcept(popFront(RB_DECLVAL(E)));
+
 } // namespace impl
 
 template <class R, class E>

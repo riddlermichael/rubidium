@@ -107,7 +107,7 @@ PointerAlignment: Left
 QualifierAlignment: Custom # 14
 QualifierOrder: [ 'friend', 'static', 'inline', 'constexpr', 'type', 'const', 'volatile', 'restrict' ] # 14
 ReferenceAlignment: Pointer
-ReflowComments: false
+ReflowComments: IndentOnly
 RemoveEmptyLinesInUnwrappedLines: true # 20
 RemoveParentheses: ReturnStatement # 17
 RemoveSemicolon: true # 16

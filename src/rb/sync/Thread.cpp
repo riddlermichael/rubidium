@@ -10,8 +10,14 @@ using namespace rb::core;
 using namespace rb::sync;
 
 namespace {
+
 thread_local Thread* thisThread = nullptr;
+
 } // namespace
+
+std::ostream& rb::sync::operator<<(std::ostream& os, Thread::Id id) {
+	return os << "Thread::Id{" << static_cast<usize>(id) << "}";
+}
 
 #if RB_USE(PTHREADS)
 

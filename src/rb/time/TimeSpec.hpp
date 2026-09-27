@@ -1,6 +1,5 @@
 #pragma once
 
-#include <ostream>
 #include <tuple>
 
 // ReSharper disable CppUnusedIncludeDirective
@@ -11,7 +10,9 @@
 	#include <time.h>
 
 namespace std {
+
 using ::timespec;
+
 } // namespace std
 
 // NOLINTEND
@@ -70,9 +71,7 @@ private:
 	u32 nsecs_ = 0;
 };
 
-inline std::ostream& operator<<(std::ostream& os, TimeSpec ts) {
-	return os << "TimeSpec{secs: " << ts.seconds() << ", nsecs: " << ts.nanoseconds() << "}";
-}
+std::ostream& operator<<(std::ostream& os, TimeSpec ts);
 
 namespace impl {
 

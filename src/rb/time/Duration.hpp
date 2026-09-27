@@ -142,7 +142,6 @@ public:
 	constexpr core::Option<TimeSpec> toTimeSpec() const noexcept;
 
 private:
-	friend std::ostream& operator<<(std::ostream& os, Duration dur);
 	friend constexpr Duration impl::duration(i64 seconds, i64 ticks) noexcept;
 
 	static constexpr u32 kInfTicks = ~0U;

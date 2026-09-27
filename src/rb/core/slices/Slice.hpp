@@ -43,11 +43,12 @@ inline namespace slices {
 
 	template <class Char, class Traits, class T>
 	std::basic_ostream<Char, Traits>& operator<<(std::basic_ostream<Char, Traits>& os, Slice<T> const& slice) {
-		return os << os.widen('[')
-		          << slice.begin
-		          << os.widen(',') << os.widen(' ')
-		          << slice.end
-		          << os.widen(')');
+		return os
+		    << os.widen('[')
+		    << slice.begin
+		    << os.widen(',') << os.widen(' ')
+		    << slice.end
+		    << os.widen(')');
 	}
 
 } // namespace slices

@@ -2,7 +2,8 @@
 
 // ReSharper disable CppInconsistentNaming, CppUnusedIncludeDirective
 
-#include <ostream>
+#include <cstddef>
+#include <iosfwd>
 
 #include <rb/core/enums.hpp>
 
@@ -88,24 +89,7 @@ constexpr byte operator~(byte b) noexcept {
 	return static_cast<byte>(~toInt(b));
 }
 
-template <class Char, class Traits>
-std::basic_ostream<Char, Traits>& operator<<(std::basic_ostream<Char, Traits>& os, byte value) {
-	// slightly optimized version without `std::hex`, `std::setw`, and `std::setfill`
-	using Int = typename Traits::int_type;
-
-	auto toChar = [&os](Int i) {
-		return Traits::to_char_type(
-		    i < 10
-		        ? Traits::to_int_type(os.widen('0')) + i
-		        : Traits::to_int_type(os.widen('a')) + i - 10);
-	};
-
-	auto const v = static_cast<unsigned>(value);
-	os << os.widen('0') << os.widen('x');
-	os << toChar(v / 16);
-	os << toChar(v % 16);
-	return os;
-}
+std::ostream& operator<<(std::ostream& os, byte value);
 
 constexpr byte bswap(byte value) noexcept {
 	return value;

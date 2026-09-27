@@ -75,9 +75,7 @@ private:
 
 RB_WARNING_POP
 
-inline std::ostream& operator<<(std::ostream& os, Thread::Id id) {
-	return os << "Thread::Id{" << static_cast<usize>(id) << "}";
-}
+std::ostream& operator<<(std::ostream& os, Thread::Id id);
 
 constexpr int Thread::Id::opCmp(Id rhs) const noexcept {
 	return (id_ > rhs.id_) - (id_ < rhs.id_);

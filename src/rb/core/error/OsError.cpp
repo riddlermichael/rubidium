@@ -1,5 +1,7 @@
 #include "OsError.hpp"
 
+#include <ostream>
+
 #include <rb/core/windows.hpp>
 
 using namespace rb::core;

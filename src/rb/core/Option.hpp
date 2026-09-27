@@ -215,7 +215,8 @@ namespace impl {
 	    class T,
 	    bool hasTrivialDestructor = isTriviallyDestructible<T>,
 	    bool hasTrivialCopy = isTriviallyCopyAssignable<T> && isTriviallyCopyConstructible<T>,
-	    bool hasTrivialMove = isTriviallyMoveAssignable<T> && isTriviallyMoveConstructible<T>>
+	    bool hasTrivialMove = isTriviallyMoveAssignable<T> && isTriviallyMoveConstructible<T>
+	>
 	struct OptionPayload;
 
 	// Payload for potentially-constexpr optionals (trivial copy/move/destroy)
@@ -365,7 +366,8 @@ namespace impl {
 	template <
 	    class T,
 	    bool = isTriviallyCopyConstructible<T>,
-	    bool = isTriviallyMoveConstructible<T>>
+	    bool = isTriviallyMoveConstructible<T>
+	>
 	struct OptionBase : OptionBaseImpl<T, OptionBase<T>> {
 		constexpr OptionBase() = default;
 
@@ -485,14 +487,16 @@ namespace impl {
 	    IsConvertible<Option<U> const&, T>,
 	    IsConvertible<Option<U>&, T>,
 	    IsConvertible<Option<U> const&&, T>,
-	    IsConvertible<Option<U>&&, T>>;
+	    IsConvertible<Option<U>&&, T>
+	>;
 
 	template <class T, class U>
 	using AssignsFromOption = Or<
 	    IsAssignable<T&, Option<U> const&>,
 	    IsAssignable<T&, Option<U>&>,
 	    IsAssignable<T&, Option<U> const&&>,
-	    IsAssignable<T&, Option<U>&&>>;
+	    IsAssignable<T&, Option<U>&&>
+	>;
 
 } // namespace impl
 
@@ -520,7 +524,8 @@ class RB_EXPORT Option final
           isCopyConstructible<T> && isCopyAssignable<T>,
           isMoveConstructible<T>,
           isMoveConstructible<T> && isMoveAssignable<T>,
-          Option<T>> {
+          Option<T>
+      > {
 	static_assert(!isSame<RemoveCv<T>, NoneOption>);
 	static_assert(!isSame<RemoveCv<T>, InPlace>);
 
@@ -557,7 +562,8 @@ public:
 	        Not<IsSame<T, U>>,
 	        IsConstructible<T, U const&>,
 	        IsConvertible<U const&, T>,
-	        Not<impl::ConvertsFromOption<T, U>>>)>
+	        Not<impl::ConvertsFromOption<T, U>>
+	    >)>
 	constexpr Option(Option<U> const& rhs) noexcept(isNothrowConstructible<T, U const&>) {
 		if (rhs) {
 			emplace(*rhs);
@@ -569,7 +575,8 @@ public:
 	        Not<IsSame<T, U>>,
 	        IsConstructible<T, U const&>,
 	        Not<IsConvertible<U const&, T>>,
-	        Not<impl::ConvertsFromOption<T, U>>>)>
+	        Not<impl::ConvertsFromOption<T, U>>
+	    >)>
 	constexpr explicit Option(Option<U> const& rhs) noexcept(isNothrowConstructible<T, U const&>) {
 		if (rhs) {
 			emplace(*rhs);
@@ -581,7 +588,8 @@ public:
 	        Not<IsSame<T, U>>,
 	        IsConstructible<T, U>,
 	        IsConvertible<U, T>,
-	        Not<impl::ConvertsFromOption<T, U>>>)>
+	        Not<impl::ConvertsFromOption<T, U>>
+	    >)>
 	constexpr Option(Option<U>&& rhs) noexcept(isNothrowConstructible<T, U>) {
 		if (rhs) {
 			emplace(RB_MOVE(*rhs));
@@ -593,7 +601,8 @@ public:
 	        Not<IsSame<T, U>>,
 	        IsConstructible<T, U>,
 	        Not<IsConvertible<U, T>>,
-	        Not<impl::ConvertsFromOption<T, U>>>)>
+	        Not<impl::ConvertsFromOption<T, U>>
+	    >)>
 	constexpr explicit Option(Option<U>&& rhs) noexcept(isNothrowConstructible<T, U>) {
 		if (rhs) {
 			emplace(RB_MOVE(*rhs));
@@ -641,7 +650,9 @@ public:
 	        IsConstructible<T, U const&>,
 	        IsAssignable<T&, U const&>,
 	        Not<impl::ConvertsFromOption<T, U>>,
-	        Not<impl::AssignsFromOption<T, U>>>)>
+	        Not<impl::AssignsFromOption<T, U>>
+	    >)
+	>
 	Option& operator=(Option<U> const& rhs) //
 	    noexcept(isNothrowConstructible<T, U const&> && isNothrowAssignable<T&, U const&>) {
 		if (rhs) {
@@ -662,7 +673,8 @@ public:
 	        IsConstructible<T, U>,
 	        IsAssignable<T&, U>,
 	        Not<impl::ConvertsFromOption<T, U>>,
-	        Not<impl::AssignsFromOption<T, U>>>)>
+	        Not<impl::AssignsFromOption<T, U>>
+	    >)>
 	Option& operator=(Option<U>&& rhs) noexcept(isNothrowConstructible<T, U> && isNothrowAssignable<T&, U>) {
 		if (rhs) {
 			if (this->engaged()) {
@@ -955,7 +967,8 @@ public:
 	    RB_REQUIRES_T(And<
 	        Not<IsSame<T&, U>>,
 	        IsConvertible<U const*, T*>,
-	        Not<impl::ConvertsFromOption<T&, U>>>)>
+	        Not<impl::ConvertsFromOption<T&, U>>
+	    >)>
 	constexpr Option(Option<U> const& rhs) noexcept {
 		if (rhs) {
 			emplace(*rhs);
@@ -966,7 +979,8 @@ public:
 	    RB_REQUIRES_T(And<
 	        Not<IsSame<T&, U>>,
 	        IsConvertible<U*, T*>,
-	        Not<impl::ConvertsFromOption<T&, U>>>)>
+	        Not<impl::ConvertsFromOption<T&, U>>
+	    >)>
 	constexpr Option(Option<U>& rhs) noexcept {
 		if (rhs) {
 			emplace(*rhs);
@@ -997,7 +1011,9 @@ public:
 	        Not<IsSame<T&, U>>,
 	        IsConvertible<U const*, T*>,
 	        Not<impl::ConvertsFromOption<T&, U>>,
-	        Not<impl::AssignsFromOption<T&, U>>>)>
+	        Not<impl::AssignsFromOption<T&, U>>
+	    >)
+	>
 	Option& operator=(Option<U> const& rhs) noexcept {
 		if (rhs) {
 			emplace(*rhs);
@@ -1013,7 +1029,9 @@ public:
 	        Not<IsSame<T&, U>>,
 	        IsConvertible<U*, T*>,
 	        Not<impl::ConvertsFromOption<T&, U>>,
-	        Not<impl::AssignsFromOption<T&, U>>>)>
+	        Not<impl::AssignsFromOption<T&, U>>
+	    >)
+	>
 	Option& operator=(Option<U>& rhs) noexcept {
 		if (rhs) {
 			emplace(*rhs);
