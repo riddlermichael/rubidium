@@ -33,7 +33,7 @@ inline namespace slices {
 
 		template <class U,
 		    RB_REQUIRES_T(IsConvertible<U, T>)>
-		constexpr StepSlice(StepSlice<U> const& rhs) noexcept // NOLINT(google-explicit-constructor)
+		constexpr StepSlice(StepSlice<U> const& rhs) noexcept // NOLINT(*-explicit-constructor)
 		    : begin(rhs.begin)
 		    , end(rhs.end)
 		    , step(rhs.step) {

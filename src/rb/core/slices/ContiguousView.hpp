@@ -131,7 +131,7 @@ public:
 	    : Super(toAddress(first), last - first) {
 	}
 
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 
 	// ctor.4
 	template <usize sz,
@@ -161,7 +161,7 @@ public:
 	    : Super(rhs.data(), rhs.size()) {
 	}
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 	constexpr ContiguousView(ContiguousView const&) noexcept = default;
 	constexpr ContiguousView(ContiguousView&&) noexcept = default;
@@ -243,12 +243,12 @@ namespace impl {
 
 	template <class T>
 	struct IsViewImpl<T,
-	    Void<decltype(core::data(RB_DECLVAL(T const&)))>,
-	    Void<decltype(core::data(RB_DECLVAL(T&)))>> {
+	    Void<decltype(ops::data(RB_DECLVAL(T const&)))>,
+	    Void<decltype(ops::data(RB_DECLVAL(T&)))>> {
 	private:
 		using C = RemoveConst<T>;
-		using ConstData = decltype(core::data(RB_DECLVAL(C const&)));
-		using MutableData = decltype(core::data(RB_DECLVAL(C&)));
+		using ConstData = decltype(ops::data(RB_DECLVAL(C const&)));
+		using MutableData = decltype(ops::data(RB_DECLVAL(C&)));
 
 	public:
 		using Type = IsSame<ConstData, MutableData>;

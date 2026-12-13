@@ -61,7 +61,7 @@ struct ArrayAllocator final {
 
 	// ReSharper disable once CppNonExplicitConvertingConstructor
 	template <class U, bool _>
-	constexpr ArrayAllocator(ArrayAllocator<U, _> const& /*rhs*/) noexcept { // NOLINT(google-explicit-constructor)
+	constexpr ArrayAllocator(ArrayAllocator<U, _> const& /*rhs*/) noexcept { // NOLINT(*-explicit-constructor)
 	}
 
 	/// Allocates `n * sizeof(T)` bytes of uninitialized storage.

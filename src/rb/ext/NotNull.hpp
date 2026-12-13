@@ -26,14 +26,16 @@ namespace impl {
 	    core::IsConvertible<NotNull<U> const&, T>,
 	    core::IsConvertible<NotNull<U>&, T>,
 	    core::IsConvertible<NotNull<U> const&&, T>,
-	    core::IsConvertible<NotNull<U>&&, T>>;
+	    core::IsConvertible<NotNull<U>&&, T>
+	>;
 
 	template <class T, class U>
 	using AssignsFromNotNull = core::Or<
 	    core::IsAssignable<T&, NotNull<U> const&>,
 	    core::IsAssignable<T&, NotNull<U>&>,
 	    core::IsAssignable<T&, NotNull<U> const&&>,
-	    core::IsAssignable<T&, NotNull<U>&&>>;
+	    core::IsAssignable<T&, NotNull<U>&&>
+	>;
 
 } // namespace impl
 
@@ -55,7 +57,7 @@ public:
 		RB_ENSURE_NONNULL;
 	}
 
-	// NOLINTBEGIN(bugprone-forwarding-reference-overload,google-explicit-constructor)
+	// NOLINTBEGIN(bugprone-forwarding-reference-overload,*-explicit-constructor)
 	template <class U = T,
 	    RB_REQUIRES_T(core::And<NotSelf<U>, core::IsConstructible<T, U>, core::IsConvertible<T, U>>)>
 	constexpr NotNull(U&& value) noexcept(core::isNothrowConstructible<T, U>)
@@ -75,7 +77,8 @@ public:
 	        core::Not<core::IsSame<T, U>>,
 	        core::IsConstructible<T, U const&>,
 	        core::IsConvertible<U const&, T>,
-	        core::Not<impl::ConvertsFromNotNull<T, U>>>)>
+	        core::Not<impl::ConvertsFromNotNull<T, U>>
+	    >)>
 	constexpr NotNull(NotNull<U> const& rhs) noexcept(core::isNothrowConstructible<T, U const&>)
 	    : value_(rhs.value_) {
 		RB_ENSURE_NONNULL;
@@ -86,7 +89,8 @@ public:
 	        core::Not<core::IsSame<T, U>>,
 	        core::IsConstructible<T, U const&>,
 	        core::Not<core::IsConvertible<U const&, T>>,
-	        core::Not<impl::ConvertsFromNotNull<T, U>>>)>
+	        core::Not<impl::ConvertsFromNotNull<T, U>>
+	    >)>
 	constexpr explicit NotNull(NotNull<U> const& rhs) noexcept(core::isNothrowConstructible<T, U const&>)
 	    : value_(rhs.value_) {
 		RB_ENSURE_NONNULL;
@@ -97,20 +101,22 @@ public:
 	        core::Not<core::IsSame<T, U>>,
 	        core::IsConstructible<T, U>,
 	        core::IsConvertible<U, T>,
-	        core::Not<impl::ConvertsFromNotNull<T, U>>>)>
+	        core::Not<impl::ConvertsFromNotNull<T, U>>
+	    >)>
 	constexpr NotNull(NotNull<U>&& rhs) noexcept(core::isNothrowConstructible<T, U>)
 	    : value_(RB_MOVE(rhs.value_)) {
 		RB_ENSURE_NONNULL;
 	}
 
-	// NOLINTEND(bugprone-forwarding-reference-overload,google-explicit-constructor)
+	// NOLINTEND(bugprone-forwarding-reference-overload,*-explicit-constructor)
 
 	template <class U,
 	    RB_REQUIRES_T(core::And<
 	        core::Not<core::IsSame<T, U>>,
 	        core::IsConstructible<T, U>,
 	        core::Not<core::IsConvertible<U, T>>,
-	        core::Not<impl::ConvertsFromNotNull<T, U>>>)>
+	        core::Not<impl::ConvertsFromNotNull<T, U>>
+	    >)>
 	constexpr explicit NotNull(NotNull<U>&& rhs) noexcept(core::isNothrowConstructible<T, U>)
 	    : value_(RB_MOVE(rhs.value_)) {
 		RB_ENSURE_NONNULL;
@@ -148,7 +154,8 @@ public:
 
 	template <
 	    class U = T,
-	    RB_REQUIRES_T(core::And<NotSelf<U>, core::IsConstructible<T, U>, core::IsAssignable<T&, U>>)>
+	    RB_REQUIRES_T(core::And<NotSelf<U>, core::IsConstructible<T, U>, core::IsAssignable<T&, U>>)
+	>
 	NotNull& operator=(U&& rhs) noexcept(core::isNothrowConstructible<T, U> && core::isNothrowAssignable<T&, U>) {
 		value_ = RB_FWD(rhs);
 		RB_ENSURE_NONNULL;
@@ -162,7 +169,9 @@ public:
 	        core::IsConstructible<T, U const&>,
 	        core::IsAssignable<T&, U const&>,
 	        core::Not<impl::ConvertsFromNotNull<T, U>>,
-	        core::Not<impl::AssignsFromNotNull<T, U>>>)>
+	        core::Not<impl::AssignsFromNotNull<T, U>>
+	    >)
+	>
 	NotNull& operator=(NotNull<U> const& rhs) //
 	    noexcept(core::isNothrowConstructible<T, U const&> && core::isNothrowAssignable<T&, U const&>) {
 		value_ = rhs.value_;
@@ -176,7 +185,8 @@ public:
 	        core::IsConstructible<T, U>,
 	        core::IsAssignable<T&, U>,
 	        core::Not<impl::ConvertsFromNotNull<T, U>>,
-	        core::Not<impl::AssignsFromNotNull<T, U>>>)>
+	        core::Not<impl::AssignsFromNotNull<T, U>>
+	    >)>
 	NotNull& operator=(NotNull<U>&& rhs)
 	    noexcept(core::isNothrowConstructible<T, U> && core::isNothrowAssignable<T&, U>) {
 		value_ = RB_FWD(rhs.value_);
@@ -209,7 +219,7 @@ public:
 
 #undef RB_ENSURE_NONNULL
 
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 
 	constexpr operator T&() & noexcept {
 		return get();
@@ -227,7 +237,7 @@ public:
 		return get();
 	}
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 private:
 	T value_;

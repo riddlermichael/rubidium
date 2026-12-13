@@ -13,8 +13,7 @@ namespace impl {
 	class IteratorRange<It, End, std::input_iterator_tag> {
 	public:
 		constexpr IteratorRange() //
-		    noexcept(core::isNothrowDefaultConstructible<It> && core::isNothrowDefaultConstructible<End>)
-		    = default;
+		    noexcept(core::isNothrowDefaultConstructible<It> && core::isNothrowDefaultConstructible<End>) = default;
 
 		constexpr IteratorRange(It begin, End end) //
 		    noexcept(core::isNothrowMoveConstructible<It> && core::isNothrowMoveConstructible<End>)
@@ -121,8 +120,7 @@ namespace impl {
 	class IteratorRange<It, End, std::output_iterator_tag> {
 	public:
 		constexpr IteratorRange() //
-		    noexcept(core::isNothrowDefaultConstructible<It> && core::isNothrowDefaultConstructible<End>)
-		    = default;
+		    noexcept(core::isNothrowDefaultConstructible<It> && core::isNothrowDefaultConstructible<End>) = default;
 
 		constexpr IteratorRange(It begin, End end) //
 		    noexcept(core::isNothrowMoveConstructible<It> && core::isNothrowMoveConstructible<End>)
@@ -186,8 +184,8 @@ constexpr auto save(IteratorRange<It, End> const& r)
 template <class C,
     RB_REQUIRES_T(core::And<core::Not<IsInputRange<C>>, core::Not<HasRangeMethod<C>>,
         core::HasBegin<C>, core::HasEnd<C>>)>
-constexpr auto range(C& c) RB_NOEXCEPT_LIKE(IteratorRange{core::begin(c), core::end(c)}) {
-	return IteratorRange{core::begin(c), core::end(c)};
+constexpr auto range(C& c) RB_NOEXCEPT_LIKE(IteratorRange{core::ops::begin(c), core::ops::end(c)}) {
+	return IteratorRange{core::ops::begin(c), core::ops::end(c)};
 }
 
 template <class It, class End = It,

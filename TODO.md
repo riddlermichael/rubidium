@@ -302,5 +302,10 @@
 - [ ] regular expressions
 - [ ] quaternions
 - [ ] `RB_DEBUG`
-- [ ] Jeff Alger ([see](https://t.ly/yOAXW))
+- [ ] Jeff Alger
 - [ ] `cmake_host_system_information`
+- [ ] temporarily disabled
+  - [ ] `bugprone-crtp-constructor-accessibility`
+  - [ ] `bugprone-exception-escape`
+  - [ ] `bugprone-signed-bitwise`
+  - [ ] `bugprone-unsafe-to-allow-exceptions`

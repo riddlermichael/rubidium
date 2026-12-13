@@ -9,11 +9,12 @@
 namespace rb::fmt {
 
 namespace impl {
+
 	static constexpr char kDigits[] = {
 	    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
 	    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
 	    'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
-	    'u', 'v', 'w', 'x', 'y', 'z'};
+	    'u', 'v', 'w', 'x', 'y', 'z'}; // NOLINT(*-trailing-comma)
 
 	template <unsigned base = 10, class T, class Char>
 	constexpr void toChars(Char* ptr, T value) noexcept {
@@ -23,6 +24,7 @@ namespace impl {
 			value /= kBase;
 		}
 	}
+
 } // namespace impl
 
 enum class ToCharsError {
@@ -134,7 +136,7 @@ using FromCharsResult = core::Expected<T, FromCharsError>;
 template <unsigned base = 10, class Char,
     RB_REQUIRES(2 <= base && base <= 36)>
 constexpr core::Option<int> isDigit(Char ch) noexcept {
-	auto const c = static_cast<unsigned>(ch);
+	auto const c = static_cast<unsigned>(static_cast<u8>(ch));
 	if constexpr (base <= 10) {
 		return '0' <= ch && c <= '0' + base - 1
 		    ? core::Option(ch - '0')

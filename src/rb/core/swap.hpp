@@ -1,6 +1,5 @@
 #pragma once
 
-// ReSharper disable once CppUnusedIncludeDirective
 #include <rb/core/move.hpp>
 #include <rb/core/requires.hpp>
 #include <rb/core/traits/assignable.hpp>
@@ -11,77 +10,108 @@
 
 namespace rb::core {
 
-template <class T>
-constexpr auto swap(T& lhs, T& rhs) noexcept(isNothrowMoveConstructible<T> && isNothrowMoveAssignable<T>)
-    -> EnableIf<isMoveConstructible<T> && isMoveAssignable<T>> {
-	T t = RB_MOVE(lhs);
-	lhs = RB_MOVE(rhs);
-	rhs = RB_MOVE(t);
-	return;
-}
-
 namespace impl::swap {
 
-	using core::swap;
+	template <class T, class U>
+	void swap(T&, U&) = delete;
+
+	template <class T, class U, class = void>
+	struct HasAdlSwap : False {};
+
+	template <class T, class U>
+	struct HasAdlSwap<T, U, Void<decltype(swap(RB_DECLVAL(T), RB_DECLVAL(U)))>> : True {};
+
+	template <class T, class U>
+	inline constexpr bool hasAdlSwap = HasAdlSwap<T, U>::value;
+
+	template <class T>
+	inline constexpr bool isMoveSwappable = isMoveConstructible<T> && isMoveAssignable<T>;
+
+	template <class T>
+	inline constexpr bool isNothrowMoveSwappable = isNothrowMoveConstructible<T> && isNothrowMoveAssignable<T>;
+
+	struct Swap {
+		template <class T, class U,
+		    RB_REQUIRES(hasAdlSwap<T, U>)>
+		constexpr void operator()(T&& lhs, U&& rhs) const RB_NOEXCEPT_LIKE(swap(RB_FWD(lhs), RB_FWD(rhs))) {
+			swap(RB_FWD(lhs), RB_FWD(rhs));
+		}
+
+		template <class T, class U, usize n,
+		    class = Void<
+		        decltype(RB_DECLVAL(Swap)(RB_DECLVAL(T&), RB_DECLVAL(U&))),
+		        decltype(RB_DECLVAL(Swap)(RB_DECLVAL(U&), RB_DECLVAL(T&)))
+		    >,
+		    RB_REQUIRES(!hasAdlSwap<T (&)[n], U (&)[n]>
+		        && !hasAdlSwap<U (&)[n], T (&)[n]>)>
+		constexpr void operator()(T (&lhs)[n], U (&rhs)[n]) const RB_NOEXCEPT_LIKE((*this)(lhs[0], rhs[0])) {
+			for (usize pos = 0; pos < n; ++pos) {
+				(*this)(lhs[pos], rhs[pos]);
+			}
+		}
+
+		template <class T,
+		    RB_REQUIRES(!hasAdlSwap<T&, T&> && isMoveSwappable<T>)>
+		constexpr void operator()(T& lhs, T& rhs) const noexcept(isNothrowMoveSwappable<T>) {
+			T tmp = RB_MOVE(lhs);
+			lhs = RB_MOVE(rhs);
+			rhs = RB_MOVE(tmp);
+		}
+	};
+
+} // namespace impl::swap
+
+namespace ops {
+
+	inline constexpr impl::swap::Swap swap;
+
+} // namespace ops
+
+namespace impl::swap {
 
 	template <class T, class U, class = void>
 	struct IsSwappableWith : False {};
 
 	template <class T, class U>
-	struct IsSwappableWith<T, U, Void<decltype(swap(declval<T>(), declval<U>()))>> : True {};
+	struct IsSwappableWith<T, U, Void<decltype(ops::swap(RB_DECLVAL(T), RB_DECLVAL(U)))>> : True {};
 
 	template <class T, class U, class = void>
 	struct IsNothrowSwappableWith : False {};
 
 	template <class T, class U>
-	struct IsNothrowSwappableWith<T, U, Void<decltype(swap(declval<T>(), declval<U>()))>>
-	    : Bool<noexcept(swap(declval<T>(), declval<U>()))> {};
-
-	template <class T, class = void>
-	struct IsSwappable : False {};
-
-	template <class T>
-	struct IsSwappable<T, Void<decltype(swap(declval<T&>(), declval<T&>()))>> : True {};
-
-	template <class T, class = void>
-	struct IsNothrowSwappable : False {};
-
-	template <class T>
-	struct IsNothrowSwappable<T, Void<decltype(swap(declval<T&>(), declval<T&>()))>>
-	    : Bool<noexcept(swap(declval<T&>(), declval<T&>()))> {};
+	struct IsNothrowSwappableWith<T, U, Void<decltype(ops::swap(RB_DECLVAL(T), RB_DECLVAL(U)))>>
+	    : Bool<noexcept(ops::swap(RB_DECLVAL(T), RB_DECLVAL(U)))> {};
 
 } // namespace impl::swap
 
 template <class T, class U>
-using IsSwappableWith = And<impl::swap::IsSwappableWith<T, U>, impl::swap::IsSwappableWith<U, T>>;
+using IsSwappableWith = And<
+    impl::swap::IsSwappableWith<T, U>,
+    impl::swap::IsSwappableWith<U, T>
+>;
 
 template <class T, class U>
 inline constexpr bool isSwappableWith = IsSwappableWith<T, U>::value;
 
 template <class T, class U>
-using IsNothrowSwappableWith = And<impl::swap::IsNothrowSwappableWith<T, U>, impl::swap::IsNothrowSwappableWith<U, T>>;
+using IsNothrowSwappableWith = And<
+    impl::swap::IsNothrowSwappableWith<T, U>,
+    impl::swap::IsNothrowSwappableWith<U, T>
+>;
 
 template <class T, class U>
 inline constexpr bool isNothrowSwappableWith = IsNothrowSwappableWith<T, U>::value;
 
 template <class T>
-using IsSwappable = impl::swap::IsSwappable<T>;
+using IsSwappable = IsSwappableWith<T&, T&>;
 
 template <class T>
 inline constexpr bool isSwappable = IsSwappable<T>::value;
 
 template <class T>
-using IsNothrowSwappable = impl::swap::IsNothrowSwappable<T>;
+using IsNothrowSwappable = IsNothrowSwappableWith<T&, T&>;
 
 template <class T>
 inline constexpr bool isNothrowSwappable = IsNothrowSwappable<T>::value;
-
-template <class T, usize n>
-constexpr EnableIf<isSwappable<T>> swap(T (&lhs)[n], T (&rhs)[n]) noexcept(isNothrowSwappable<T>) {
-	for (usize pos = 0; pos < n; ++pos) {
-		swap(lhs[pos], rhs[pos]);
-	}
-	return;
-}
 
 } // namespace rb::core

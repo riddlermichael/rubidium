@@ -73,21 +73,21 @@ inline namespace memory {
 		using SafeConvertible = IsConvertible<typename UniquePtr<U, D>::Pointer, Pointer>;
 
 	public:
-		template <class DD = D>
+		template <class Del = D>
 		static auto borrow(Pointer& p) noexcept
-		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<impl::DeleterEnableDefault<DD>, impl::SafeDelete<T>>) {
+		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<impl::DeleterEnableDefault<Del>, impl::SafeDelete<T>>) {
 			return UniquePtr(p);
 		}
 
-		template <class DD = D>
-		static auto borrow(Pointer& p, DD const& d) noexcept
-		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<IsCopyConstructible<DD>, impl::SafeDelete<T>>) {
+		template <class Del = D>
+		static auto borrow(Pointer& p, Del const& d) noexcept
+		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<IsCopyConstructible<Del>, impl::SafeDelete<T>>) {
 			return UniquePtr(p, d);
 		}
 
-		template <class DD = D>
-		static auto borrow(Pointer& p, DD&& d) noexcept
-		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<IsMoveConstructible<DD>, Not<IsLValueRef<DD>>, impl::SafeDelete<T>>) {
+		template <class Del = D>
+		static auto borrow(Pointer& p, Del&& d) noexcept
+		    -> RB_REQUIRES_RETURN_T(UniquePtr, And<IsMoveConstructible<Del>, Not<IsLValueRef<Del>>, impl::SafeDelete<T>>) {
 			return UniquePtr(p, RB_MOVE(d));
 		}
 
@@ -111,30 +111,30 @@ inline namespace memory {
 			return UniquePtr(p, RB_MOVE(d));
 		}
 
-		template <class DD = D, RB_REQUIRES_T(impl::DeleterEnableDefault<DD>)>
+		template <class Del = D, RB_REQUIRES_T(impl::DeleterEnableDefault<Del>)>
 		constexpr UniquePtr() noexcept
 		    : storage_(kInPlaceIndex<0>) {
 		}
 
-		// NOLINTBEGIN(google-explicit-constructor)
+		// NOLINTBEGIN(*-explicit-constructor)
 
-		template <class DD = D, RB_REQUIRES_T(impl::DeleterEnableDefault<DD>)>
+		template <class Del = D, RB_REQUIRES_T(impl::DeleterEnableDefault<Del>)>
 		constexpr UniquePtr(std::nullptr_t /*nullptr*/) noexcept
 		    : UniquePtr() {
 		}
 
-		template <class DD = D, RB_REQUIRES(isMoveConstructible<DD>)>
+		template <class Del = D, RB_REQUIRES(isMoveConstructible<Del>)>
 		UniquePtr(UniquePtr&& rhs) noexcept
 		    : storage_(kInPlaceIndex<1>, RB_MOVE(rhs.deleter()), rhs.release()) {
 		}
 
 		template <class U,
-		    class DD = D, RB_REQUIRES_T(And<IsMoveConstructible<DD>, SafeConvertible<U>>)>
+		    class Del = D, RB_REQUIRES_T(And<IsMoveConstructible<Del>, SafeConvertible<U>>)>
 		UniquePtr(UniquePtr<U, D>&& rhs) noexcept
 		    : storage_(kInPlaceIndex<1>, RB_MOVE(rhs.deleter()), rhs.release()) {
 		}
 
-		// NOLINTEND(google-explicit-constructor)
+		// NOLINTEND(*-explicit-constructor)
 
 		~UniquePtr() {
 			reset();
@@ -216,9 +216,16 @@ inline namespace memory {
 			reset(nullptr);
 		}
 
-		constexpr void swap(UniquePtr& rhs) noexcept {
-			static_assert(core::isSwappable<D>, "deleter must be swappable");
+		template <class Del = D,
+		    RB_REQUIRES(core::isSwappable<Del>)>
+		constexpr void swap(UniquePtr& rhs) noexcept(isNothrowSwappable<D>) {
 			storage_.swap(rhs.storage_);
+		}
+
+		template <class Del = D,
+		    RB_REQUIRES(core::isSwappable<Del>)>
+		friend constexpr void swap(UniquePtr& lhs, UniquePtr& rhs) noexcept(isNothrowSwappable<D>) {
+			lhs.swap(rhs);
 		}
 
 	private:
@@ -245,7 +252,7 @@ inline namespace memory {
 		RB_WARNING_POSSIBLE_NULL_DEREFERENCE
 
 		template <class... Args,
-		    class DD = D, RB_REQUIRES_T(impl::DeleterEnableDefault<DD>)>
+		    class Del = D, RB_REQUIRES_T(impl::DeleterEnableDefault<Del>)>
 		constexpr explicit UniquePtr(InPlace /*kInPlace*/, Args&&... args) RB_NOEXCEPT_LIKE(new T(RB_FWD(args)...))
 		    : storage_(kInPlaceIndex<0>, new T(RB_FWD(args)...)) {
 		}
@@ -299,11 +306,5 @@ inline namespace memory {
 	}
 
 } // namespace memory
-
-template <class T, class D,
-    RB_REQUIRES(isSwappable<D>)>
-constexpr void swap(UniquePtr<T, D>& lhs, UniquePtr<T, D>& rhs) noexcept {
-	lhs.swap(rhs);
-}
 
 } // namespace rb::core

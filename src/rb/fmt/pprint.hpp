@@ -48,9 +48,9 @@ Stream& pprintAs(Stream& s, It first, It last, Left left, Right right, Delim del
 template <class T, class Stream, class Container, class Left, class Right, class Delim,
     RB_REQUIRES_T(AreWritableTo<Stream, Left, Right, Delim, T>)>
 Stream& pprintAs(Stream& s, Container&& c, Left left, Right right, Delim delim) {
-	using core::begin;
+	using core::ops::begin;
 	auto first = begin(RB_FWD(c));
-	using core::end;
+	using core::ops::end;
 	auto last = end(RB_FWD(c));
 	return pprintAs<T>(s, first, last, left, right, delim);
 }
@@ -64,8 +64,8 @@ Stream& pprint(Stream& s, It first, It last, Left left, Right right, Delim delim
 template <class Stream, class Container, class Left, class Right, class Delim,
     RB_REQUIRES(areWritableTo<Stream, Left, Right, Delim>), RB_REQUIRES(!core::isTupleLike<Container>)>
 Stream& pprint(Stream& s, Container&& c, Left left, Right right, Delim delim) {
-	auto&& first = core::begin(RB_FWD(c));
-	auto&& last = core::end(RB_FWD(c));
+	auto&& first = core::ops::begin(RB_FWD(c));
+	auto&& last = core::ops::end(RB_FWD(c));
 	return pprint(s, first, last, left, right, delim);
 }
 
@@ -122,9 +122,9 @@ Stream& pprint(Stream& s, It first, It last, Left left, Right right, Delim delim
 template <class Stream, class Container, class Left, class Right, class Delim, class BinaryFunctor,
     RB_REQUIRES_T(AreWritableTo<Stream, Left, Right, Delim>)>
 Stream& pprint(Stream& s, Container&& c, Left left, Right right, Delim delim, BinaryFunctor&& f) {
-	using core::begin;
+	using core::ops::begin;
 	auto first = begin(RB_FWD(c));
-	using core::end;
+	using core::ops::end;
 	auto last = end(RB_FWD(c));
 	return pprint(s, first, last, left, right, delim, f);
 }

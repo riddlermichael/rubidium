@@ -79,7 +79,7 @@ inline namespace memory {
 
 		constexpr OwnerPtr() noexcept = default;
 
-		// NOLINTBEGIN(google-explicit-constructor)
+		// NOLINTBEGIN(*-explicit-constructor)
 
 		constexpr OwnerPtr(std::nullptr_t) noexcept {
 		}
@@ -108,7 +108,7 @@ inline namespace memory {
 			rhs.d_ = nullptr;
 		}
 
-		// NOLINTEND(google-explicit-constructor)
+		// NOLINTEND(*-explicit-constructor)
 
 		~OwnerPtr() {
 			reset();

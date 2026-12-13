@@ -587,13 +587,13 @@ struct SplitResult {
 RB_WARNING_POP
 
 enum class SplitError {
-	kOk [[maybe_unused]], ///< Ok
 	kNoUnits, ///< `Unit` list is empty
 	kZeroUnit, ///< There are `Unit`s with zero `LongDuration` or empty `symbol`
 	kNotUnique, ///< There are `Unit`s with the same `LongDuration`
 #if RB_ENABLED(DURATION_NAN)
 	kNaN, ///< There is NaN among `Unit`s or argument
 #endif
+	kOk [[maybe_unused]], ///< Ok
 };
 
 template <class T>

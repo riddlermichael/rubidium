@@ -11,21 +11,23 @@ public:
 		kGcc = 1,
 		kMingw = 2,
 		kMsvc = 3,
-#if defined(RB_COMPILER_CLANG)
-		kThisId = kClang
-#elif defined(RB_COMPILER_GCC)
-		kThisId = kGcc
-#elif defined(RB_COMPILER_MINGW)
-		kThisId = kMingw
-#elif defined(RB_COMPILER_MSVC)
-		kThisId = kMsvc
-#endif
 	};
+
+#if defined(RB_COMPILER_CLANG)
+	static constexpr auto kThisId = Id::kClang;
+#elif defined(RB_COMPILER_GCC)
+	static constexpr auto kThisId = Id::kGcc;
+#elif defined(RB_COMPILER_MINGW)
+	static constexpr auto kThisId = Id::kMingw;
+#elif defined(RB_COMPILER_MSVC)
+	static constexpr auto kThisId = Id::kMsvc;
+#endif
 
 	static constexpr Version kThisVersion{
 	    RB_COMPILER_VERSION_MAJOR,
 	    RB_COMPILER_VERSION_MINOR,
-	    RB_COMPILER_VERSION_PATCH};
+	    RB_COMPILER_VERSION_PATCH,
+	};
 
 	static CompilerInfo const kThis;
 
@@ -54,7 +56,7 @@ private:
 	czstring desc_;
 };
 
-constexpr CompilerInfo CompilerInfo::kThis{Id::kThisId, kThisVersion
+constexpr CompilerInfo CompilerInfo::kThis{kThisId, kThisVersion
 // there is no string description for MSVC compilers except a string version
 #ifndef RB_COMPILER_MSVC
     ,

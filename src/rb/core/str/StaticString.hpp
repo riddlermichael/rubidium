@@ -12,8 +12,10 @@
 namespace rb::core {
 
 inline namespace str {
+
 	template <usize kSize, class Char>
 	class StaticString;
+
 } // namespace str
 
 template <usize kSize, class Char>
@@ -47,7 +49,7 @@ inline namespace str {
 
 		/// Constructs the string with @p count copies of character @p ch.
 		constexpr StaticString(usize count, Char ch) noexcept {
-			if (count > kSize) {
+			if (count > kSize) { // NOLINT(*-use-std-min-max)
 				count = kSize;
 			}
 			for (usize pos = 0; pos < count; ++pos) {
@@ -334,7 +336,7 @@ inline namespace str {
 	template <class Char>
 	constexpr bool isSpace(Char ch) noexcept {
 		switch (ch) {
-			case ' ':
+			case ' ' :
 			case '\f':
 			case '\n':
 			case '\r':
@@ -366,4 +368,4 @@ inline namespace str {
 
 } // namespace rb::core
 
-#define RB_TO_SS(s) rb::core::StaticString<rb::core::size(s) - 1, rb::core::RemoveCvRef<decltype(s[0])>>(s)
+#define RB_TO_SS(s) rb::core::StaticString<rb::core::size(s) - 1, rb::core::RemoveCvRef<decltype((s)[0])>>(s)

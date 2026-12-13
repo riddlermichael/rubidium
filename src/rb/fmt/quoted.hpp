@@ -20,7 +20,7 @@ struct QuotedString {
 
 template <class String, class Char = typename QuotedString<String>::Char>
 constexpr auto quoted(String const& s, Char delim = Char('"'), Char escape = Char('\\')) noexcept {
-	return QuotedString<String const>{core::begin(s), core::end(s), delim, escape};
+	return QuotedString<String const>{core::ops::begin(s), core::ops::end(s), delim, escape};
 }
 
 template <class String, class Char, class Traits>

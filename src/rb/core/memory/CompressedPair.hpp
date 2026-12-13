@@ -61,7 +61,7 @@ inline namespace memory {
 		}
 
 		constexpr void swap(CompressedPair& rhs) noexcept {
-			using core::swap;
+			using ops::swap;
 
 			swap(first(), rhs.first());
 			swap(second(), rhs.second());

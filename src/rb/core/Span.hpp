@@ -21,7 +21,7 @@ struct ContainerTraits<Span<T, n>> {
 
 template <class C>
 inline constexpr bool isSpanNothrowConstructibleFrom =
-    noexcept(core::data(RB_DECLVAL(C&))) && noexcept(core::size(RB_DECLVAL(C&)));
+    noexcept(ops::data(RB_DECLVAL(C&))) && noexcept(ops::size(RB_DECLVAL(C&)));
 
 template <class T, usize n = kDynExtent>
 class RB_EXPORT Span final
@@ -35,7 +35,7 @@ class RB_EXPORT Span final
 	// We also decay the result type of data() to avoid problems with classes
 	// which have a member function data() which returns a reference.
 	template <class C>
-	using HasData = IsConvertible<Decay<decltype(core::data(RB_DECLVAL(C&)))>*, T* const*>;
+	using HasData = IsConvertible<Decay<decltype(ops::data(RB_DECLVAL(C&)))>*, T* const*>;
 
 	template <class C>
 	using IsConvertibleFrom = And<HasData<C>, HasSize<C>>;
@@ -81,7 +81,7 @@ public:
 	    : Super(toAddress(first), last - first) {
 	}
 
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 
 	// ctor.4
 	template <usize sz,
@@ -131,28 +131,28 @@ public:
 	template <class C,
 	    RB_REQUIRES_T(And<Not<IsConst<T>>, IsConvertibleFrom<C>, Not<IsView<C>>>)>
 	constexpr explicit Span(C& c RB_LIFETIME_BOUND) noexcept(isSpanNothrowConstructibleFrom<C>)
-	    : Span(core::data(c), core::size(c)) {
+	    : Span(ops::data(c), ops::size(c)) {
 	}
 
 	template <class C,
 	    RB_REQUIRES_T(And<IsConst<T>, IsConvertibleFrom<C>, Not<IsView<C>>>)>
 	constexpr Span(C const& c RB_LIFETIME_BOUND) noexcept(isSpanNothrowConstructibleFrom<C>)
-	    : Span(core::data(c), core::size(c)) {
+	    : Span(ops::data(c), ops::size(c)) {
 	}
 
 	template <class C,
 	    RB_REQUIRES_T(And<Not<IsConst<T>>, IsConvertibleFrom<C>, IsView<C>>)>
 	constexpr explicit Span(C& c) noexcept(isSpanNothrowConstructibleFrom<C>)
-	    : Span(core::data(c), core::size(c)) {
+	    : Span(ops::data(c), ops::size(c)) {
 	}
 
 	template <class C,
 	    RB_REQUIRES_T(And<IsConst<T>, IsConvertibleFrom<C>, IsView<C>>)>
 	constexpr Span(C const& c) noexcept(isSpanNothrowConstructibleFrom<C>)
-	    : Span(core::data(c), core::size(c)) {
+	    : Span(ops::data(c), ops::size(c)) {
 	}
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 	constexpr Span(Span const&) noexcept = default;
 	constexpr Span(Span&&) noexcept = default;
@@ -271,7 +271,7 @@ template <class T, usize n>
 Span(std::array<T, n> const&) -> Span<T const, n>;
 
 template <class C>
-Span(C&) -> Span<RemovePointer<decltype(core::data(RB_DECLVAL(C&)))>>;
+Span(C&) -> Span<RemovePointer<decltype(ops::data(RB_DECLVAL(C&)))>>;
 
 using ByteSpan = Span<byte>;
 

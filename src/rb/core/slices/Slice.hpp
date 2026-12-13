@@ -27,7 +27,7 @@ inline namespace slices {
 
 		template <class U,
 		    RB_REQUIRES_T(IsConvertible<U, T>)>
-		constexpr Slice(Slice<U> const& rhs) noexcept // NOLINT(google-explicit-constructor)
+		constexpr Slice(Slice<U> const& rhs) noexcept // NOLINT(*-explicit-constructor)
 		    : begin(static_cast<T>(rhs.begin))
 		    , end(static_cast<T>(rhs.end)) {
 		}

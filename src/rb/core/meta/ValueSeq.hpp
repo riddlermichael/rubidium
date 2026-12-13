@@ -5,6 +5,8 @@
 #include <rb/core/builtins.hpp>
 #include <rb/core/meta/TypeSeq.hpp>
 
+// NOLINTBEGIN(cppcoreguidelines-use-enum-class)
+
 namespace rb::core {
 
 inline namespace meta {
@@ -95,7 +97,7 @@ namespace impl::vs {
 	private:
 		enum : isize {
 			// clang-format off
-			kTemp = IndexOf<ValueSeq<vs...>, u>::kValue
+			kTemp = IndexOf<ValueSeq<vs...>, u>::kValue,
 			// clang-format on
 		};
 
@@ -175,6 +177,7 @@ inline namespace meta {
 		};
 
 		template <usize pos>
+		// ReSharper disable once CppInconsistentNaming
 		static constexpr auto at = impl::vs::At<This, pos>::kValue;
 
 		using Types = TypeSeq<decltype(vs)...>;
@@ -236,3 +239,5 @@ inline namespace meta {
 
 } // namespace meta
 } // namespace rb::core
+
+// NOLINTEND(cppcoreguidelines-use-enum-class)

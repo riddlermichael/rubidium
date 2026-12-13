@@ -10,8 +10,10 @@
 namespace rb::core {
 
 inline namespace str {
+
 	template <class Char, usize n>
 	class StringViewImpl;
+
 } // namespace str
 
 template <class Char, usize n>
@@ -47,7 +49,7 @@ inline namespace str {
 		}
 
 		// ctor.4
-		constexpr StringViewImpl(Char const* s) noexcept // NOLINT(google-explicit-constructor)
+		constexpr StringViewImpl(Char const* s) noexcept // NOLINT(*-explicit-constructor)
 		    : Super(s, Traits::length(s)) {
 		}
 

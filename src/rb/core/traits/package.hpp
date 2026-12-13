@@ -42,7 +42,6 @@
 #include <rb/core/traits/remove.hpp>
 #include <rb/core/traits/requirements.hpp>
 #include <rb/core/traits/Signed.hpp>
-#include <rb/core/traits/std_swappable.hpp>
 #include <rb/core/traits/TypeIdentity.hpp>
 #include <rb/core/traits/Unsigned.hpp>
 #include <rb/core/traits/Void.hpp>

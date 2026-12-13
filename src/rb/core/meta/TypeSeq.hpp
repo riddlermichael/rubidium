@@ -8,6 +8,8 @@
 #include <rb/core/traits/ops.hpp>
 #include <rb/core/types.hpp>
 
+// NOLINTBEGIN(cppcoreguidelines-use-enum-class)
+
 namespace rb::core {
 
 inline namespace meta {
@@ -114,7 +116,7 @@ namespace impl::ts {
 	private:
 		enum : isize {
 			// clang-format off
-			kTemp = IndexOf<TypeSeq<Ts...>, U>::kValue
+			kTemp = IndexOf<TypeSeq<Ts...>, U>::kValue,
 			// clang-format on
 		};
 
@@ -652,3 +654,5 @@ inline namespace meta {
 } // namespace meta
 
 } // namespace rb::core
+
+// NOLINTEND(cppcoreguidelines-use-enum-class)

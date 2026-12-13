@@ -11,8 +11,10 @@
 #include <rb/core/swap.hpp>
 
 namespace rb::containers {
+
 template <class T>
 class Vector;
+
 } // namespace rb::containers
 
 template <class T>
@@ -319,9 +321,9 @@ public:
 	}
 
 	constexpr void swap(Vector& rhs) noexcept {
-		core::swap(size_, rhs.size_);
-		core::swap(capacity_, rhs.capacity_);
-		core::swap(data_, rhs.data_);
+		core::ops::swap(size_, rhs.size_);
+		core::ops::swap(capacity_, rhs.capacity_);
+		core::ops::swap(data_, rhs.data_);
 	}
 
 private:

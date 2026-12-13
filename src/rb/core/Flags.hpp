@@ -20,7 +20,7 @@ public:
 	}
 
 	constexpr Flags(std::initializer_list<E> flags) noexcept {
-		for (auto flag : flags) {
+		for (auto const flag : flags) {
 			value_ |= toUnderlying(flag);
 		}
 	}

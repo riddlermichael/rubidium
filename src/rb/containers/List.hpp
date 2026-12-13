@@ -523,9 +523,9 @@ public:
 			other.sentinel_.prev->next = &other.sentinel_;
 			init();
 		} else {
-			core::swap(sentinel_, rhs.sentinel_);
-			core::swap(sentinel_.prev->next, rhs.sentinel_.prev->next);
-			core::swap(sentinel_.next->prev, rhs.sentinel_.next->prev);
+			core::ops::swap(sentinel_, rhs.sentinel_);
+			core::ops::swap(sentinel_.prev->next, rhs.sentinel_.prev->next);
+			core::ops::swap(sentinel_.next->prev, rhs.sentinel_.next->prev);
 		}
 	}
 

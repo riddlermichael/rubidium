@@ -48,7 +48,7 @@ namespace impl {
 		}
 
 		template <class... Args>
-		constexpr OptionStorage(InPlace /*unused*/, Args&&... args) // NOLINT(google-explicit-constructor)
+		constexpr OptionStorage(InPlace /*unused*/, Args&&... args) // NOLINT(*-explicit-constructor)
 		    : value{RB_FWD(args)...} {
 		}
 
@@ -74,7 +74,7 @@ namespace impl {
 		}
 
 		template <class... Args>
-		constexpr OptionStorage(InPlace /*unused*/, Args&&... args) // NOLINT(google-explicit-constructor)
+		constexpr OptionStorage(InPlace /*unused*/, Args&&... args) // NOLINT(*-explicit-constructor)
 		    : value{RB_FWD(args)...} {
 		}
 
@@ -110,7 +110,7 @@ namespace impl {
 		~OptionPayloadBase() = default;
 
 		template <class... Args>
-		constexpr OptionPayloadBase(InPlace inPlace, Args&&... args) // NOLINT(google-explicit-constructor)
+		constexpr OptionPayloadBase(InPlace inPlace, Args&&... args) // NOLINT(*-explicit-constructor)
 		    : payload{inPlace, RB_FWD(args)...}
 		    , engaged{true} {
 		}
@@ -541,7 +541,7 @@ public:
 	constexpr Option() noexcept { // NOLINT(modernize-use-equals-default)
 	}
 
-	// NOLINTBEGIN(google-explicit-constructor,bugprone-forwarding-reference-overload)
+	// NOLINTBEGIN(*-explicit-constructor,bugprone-forwarding-reference-overload)
 	constexpr Option(NoneOption /*unused*/) noexcept {
 	}
 
@@ -622,7 +622,7 @@ public:
 	    : Super{inPlace, il, RB_FWD(args)...} {
 	}
 
-	// NOLINTEND(google-explicit-constructor,bugprone-forwarding-reference-overload)
+	// NOLINTEND(*-explicit-constructor,bugprone-forwarding-reference-overload)
 
 	Option& operator=(NoneOption /*unused*/) noexcept {
 		this->reset();
@@ -706,7 +706,7 @@ public:
 	}
 
 	void swap(Option& rhs) noexcept(isNothrowMoveConstructible<T> && isNothrowSwappable<T>) {
-		using core::swap;
+		using ops::swap;
 
 		if (this->engaged() && rhs.engaged()) {
 			swap(this->get(), rhs.get());
@@ -947,7 +947,7 @@ class RB_EXPORT Option<T&> final {
 public:
 	constexpr Option() noexcept = default;
 
-	// NOLINTBEGIN(google-explicit-constructor,bugprone-forwarding-reference-overload)
+	// NOLINTBEGIN(*-explicit-constructor,bugprone-forwarding-reference-overload)
 
 	constexpr Option(NoneOption /*unused*/) noexcept {
 	}
@@ -987,7 +987,7 @@ public:
 		}
 	}
 
-	// NOLINTEND(google-explicit-constructor,bugprone-forwarding-reference-overload)
+	// NOLINTEND(*-explicit-constructor,bugprone-forwarding-reference-overload)
 
 	constexpr Option(Option const&) noexcept = default;
 	constexpr Option(Option&&) noexcept = default;
@@ -1049,7 +1049,7 @@ public:
 	}
 
 	void swap(Option& rhs) noexcept {
-		core::swap(ptr_, rhs.ptr_);
+		ops::swap(ptr_, rhs.ptr_);
 	}
 
 	constexpr T const* operator->() const noexcept {

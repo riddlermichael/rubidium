@@ -43,7 +43,7 @@ public:
 
 	constexpr Int128() noexcept = default;
 
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 
 	template <class T,
 	    RB_REQUIRES(isIntegral<T>)>
@@ -103,7 +103,7 @@ public:
 	}
 #endif
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 	constexpr Int128(Int128 const&) noexcept = default;
 	constexpr Int128(Int128&&) noexcept = default;
@@ -129,7 +129,7 @@ public:
 	// FIXME ldexp
 	template <class T,
 	    RB_REQUIRES_T(IsFloatingPoint<T>)>
-	constexpr explicit operator T() const noexcept {
+	constexpr explicit operator T() const noexcept { // NOLINT(misc-no-recursion)
 		if constexpr (!kUnsigned) {
 			if (hi_ < 0 && *this != min()) {
 				return -static_cast<T>(-*this);
@@ -539,16 +539,16 @@ inline std::ostream& operator<<(std::ostream& os, i128 const& value) {
 	}
 
 	// add the requisite padding
-	auto const width = os.width(0);
-	if (static_cast<usize>(width) > rep.size()) {
-		usize const count = static_cast<usize>(width) - rep.size();
+	auto const width = static_cast<usize>(os.width(0));
+	if (width > rep.size()) {
+		usize const count = width - rep.size();
 		switch (flags & std::ios::adjustfield) {
 			case std::ios::left:
 				rep.append(count, os.fill());
 				break;
 
 			case std::ios::internal:
-				if (printAsDecimal && (rep[0] == '+' || rep[0] == '-')) {
+				if (printAsDecimal && (rep.front() == '+' || rep.front() == '-')) {
 					rep.insert(1_UZ, count, os.fill());
 				} else if ((flags & std::ios::basefield) == std::ios::hex
 				    && (flags & std::ios::showbase) && value) //

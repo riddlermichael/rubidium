@@ -92,7 +92,8 @@ namespace impl {
 	    class Exp,
 	    class F,
 	    RB_REQUIRES(!isVoid<ExpectedValueType<Exp>>),
-	    class R = decltype(invoke(RB_DECLVAL(F), RB_DECLVAL(Exp).value()))>
+	    class R = decltype(invoke(RB_DECLVAL(F), RB_DECLVAL(Exp).value()))
+	>
 	constexpr R andThen(Exp&& exp, F&& f) {
 		if (exp.hasValue()) {
 			return invoke(RB_FWD(f), RB_FWD(exp).value());
@@ -104,7 +105,8 @@ namespace impl {
 	    class Exp,
 	    class F,
 	    RB_REQUIRES(isVoid<ExpectedValueType<Exp>>),
-	    class R = decltype(invoke(RB_DECLVAL(F)))>
+	    class R = decltype(invoke(RB_DECLVAL(F)))
+	>
 	constexpr R andThen(Exp&& exp, F&& f) {
 		if (exp.hasValue()) {
 			return invoke(RB_FWD(f));
@@ -128,7 +130,8 @@ namespace impl {
 	    class F,
 	    RB_REQUIRES(!isVoid<ExpectedValueType<Exp>>),
 	    class U = decltype(invoke(RB_DECLVAL(F), *RB_DECLVAL(Exp))),
-	    RB_REQUIRES(!isVoid<U>)>
+	    RB_REQUIRES(!isVoid<U>)
+	>
 	constexpr auto map(Exp&& exp, F&& f) {
 		using R = ReplaceFirstTypeUnqual<Exp, Decay<U>>;
 		return exp.hasValue() ? R{invoke(RB_FWD(f), *RB_FWD(exp))} : err(RB_FWD(exp).error());
@@ -139,7 +142,8 @@ namespace impl {
 	    class F,
 	    RB_REQUIRES(!isVoid<ExpectedValueType<Exp>>),
 	    class U = decltype(invoke(RB_DECLVAL(F), *RB_DECLVAL(Exp))),
-	    RB_REQUIRES(isVoid<U>)>
+	    RB_REQUIRES(isVoid<U>)
+	>
 	constexpr auto map(Exp&& exp, F&& f) {
 		using R = ReplaceFirstTypeUnqual<Exp, Decay<U>>;
 		if (exp.hasValue()) {
@@ -154,7 +158,8 @@ namespace impl {
 	    class F,
 	    RB_REQUIRES(isVoid<ExpectedValueType<Exp>>),
 	    class U = decltype(invoke(RB_DECLVAL(F))),
-	    RB_REQUIRES(!isVoid<U>)>
+	    RB_REQUIRES(!isVoid<U>)
+	>
 	constexpr auto map(Exp&& exp, F&& f) {
 		using R = ReplaceFirstTypeUnqual<Exp, Decay<U>>;
 		return exp.hasValue() ? R{invoke(RB_FWD(f))} : err(RB_FWD(exp).error());
@@ -165,7 +170,8 @@ namespace impl {
 	    class F,
 	    RB_REQUIRES(isVoid<ExpectedValueType<Exp>>),
 	    class U = decltype(invoke(RB_DECLVAL(F))),
-	    RB_REQUIRES(isVoid<U>)>
+	    RB_REQUIRES(isVoid<U>)
+	>
 	constexpr auto map(Exp&& exp, F&& f) {
 		using R = ReplaceFirstTypeUnqual<Exp, Decay<U>>;
 		if (exp.hasValue()) {
@@ -179,7 +185,8 @@ namespace impl {
 	    class Exp,
 	    class F,
 	    class U = decltype(invoke(RB_DECLVAL(F), RB_DECLVAL(Exp).error())),
-	    RB_REQUIRES(IsExpected<Decay<U>>::value)>
+	    RB_REQUIRES(IsExpected<Decay<U>>::value)
+	>
 	constexpr auto orElse(Exp&& exp, F&& f) {
 		if (exp.hasError()) {
 			return invoke(RB_FWD(f), RB_FWD(exp).error());
@@ -191,7 +198,8 @@ namespace impl {
 	    class Exp,
 	    class F,
 	    class U = decltype(invoke(RB_DECLVAL(F), RB_DECLVAL(Exp).error())),
-	    RB_REQUIRES(isVoid<U>)>
+	    RB_REQUIRES(isVoid<U>)
+	>
 	constexpr auto orElse(Exp&& exp, F&& f) {
 		if (exp.hasError()) {
 			invoke(RB_FWD(f), RB_FWD(exp).error());
@@ -209,7 +217,7 @@ class RB_EXPORT [[nodiscard]] Expected final {
 	using Impl = std::variant<T, E>;
 
 public:
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 
 	template <bool _ = true, RB_REQUIRES(isDefaultConstructible<T>)>
 	constexpr Expected() {}
@@ -238,7 +246,7 @@ public:
 	    : Expected(std::in_place_index<1>, RB_MOVE(err.value)) {
 	}
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 	constexpr Expected(Expected const& rhs) noexcept(isNothrowCopyConstructible<Impl>) = default;
 	constexpr Expected(Expected&& rhs) noexcept(isNothrowMoveConstructible<Impl>) = default;
@@ -507,7 +515,7 @@ class RB_EXPORT Expected<void, E> final {
 public:
 	constexpr Expected() noexcept = default;
 
-	// NOLINTBEGIN(google-explicit-constructor)
+	// NOLINTBEGIN(*-explicit-constructor)
 	constexpr Expected(Ok<void> /*unused*/) noexcept {
 	}
 
@@ -527,7 +535,7 @@ public:
 	    : impl_(RB_MOVE(err.value)) {
 	}
 
-	// NOLINTEND(google-explicit-constructor)
+	// NOLINTEND(*-explicit-constructor)
 
 	constexpr Expected(Expected const& rhs) noexcept(isNothrowCopyConstructible<Impl>) = default;
 	constexpr Expected(Expected&& rhs) noexcept(isNothrowMoveConstructible<Impl>) = default;
@@ -747,16 +755,16 @@ template <class T, class E,
     RB_REQUIRES_T(And<IsWritableTo<T, std::ostream>, IsWritableTo<E, std::ostream>>)>
 std::ostream& operator<<(std::ostream& os, Expected<T, E> const& expected) {
 	return expected.hasValue()
-	         ? os << expected.value()
-	         : os << expected.error();
+	    ? os << expected.value()
+	    : os << expected.error();
 }
 
 template <class E,
     RB_REQUIRES_T(IsWritableTo<E, std::ostream>)>
 std::ostream& operator<<(std::ostream& os, Expected<void, E> const& expected) {
 	return expected.hasError()
-	         ? os << expected.error()
-	         : os << "void";
+	    ? os << expected.error()
+	    : os << "void";
 }
 
 } // namespace rb::core

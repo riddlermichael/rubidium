@@ -7,15 +7,15 @@ namespace rb::core {
 
 namespace impl::enumerable {
 
-	using core::begin;
+	using ops::begin;
 
 	template <class T>
-	using BeginType = decltype(core::begin(RB_DECLVAL(T)));
+	using BeginType = decltype(ops::begin(RB_DECLVAL(T)));
 
-	using core::end;
+	using ops::end;
 
 	template <class T>
-	using EndType = decltype(core::end(RB_DECLVAL(T)));
+	using EndType = decltype(ops::end(RB_DECLVAL(T)));
 
 } // namespace impl::enumerable
 
@@ -30,13 +30,15 @@ namespace impl {
 	struct IsEnumerableImpl<T,
 	    Void<
 	        enumerable::BeginType<T>,
-	        enumerable::EndType<T>>> {
+	        enumerable::EndType<T>
+	    >> {
 		using Begin = RemoveRef<enumerable::BeginType<T>>; // auto __begin = begin-expr;
 		using End = RemoveRef<enumerable::EndType<T>>; // auto __end = end-expr;
 		using Type = And<
 		    IsInequalityComparable<Begin, End>, // __begin != __end
 		    IsDetected<IncrementDetector, AddLValueRef<Begin>>, // ++__begin
-		    IsDetected<DereferenceDetector, Begin>>; // *__begin
+		    IsDetected<DereferenceDetector, Begin>
+		>; // *__begin
 	};
 
 	template <class T, bool = false>

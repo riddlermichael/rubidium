@@ -87,6 +87,10 @@ public:
 		storage_.swap(rhs.storage_);
 	}
 
+	friend constexpr void swap(Any& lhs, Any& rhs) noexcept {
+		lhs.swap(rhs);
+	}
+
 private:
 	template <class T>
 	friend constexpr T const* cast(Any const* any) noexcept;
@@ -159,14 +163,13 @@ private:
 		// cast<T> returns non-null if type() == typeid(T) and typeid(T) ignores cv-qualifiers so remove them
 		using U = RemoveCv<T>;
 		// - the contained value has a decayed type, so if Decay<U> is not U,
-		//   then it's not possible to have a contained value of type U
+		// then it's not possible to have a contained value of type U
 		// - only copy constructible types can be used for contained values
 		if constexpr (!isSame<Decay<U>, U> || !isCopyConstructible<U>) {
 			return nullptr;
 		}
 #ifdef __cpp_rtti
-		else if (storage_ && type() == typeid(T))
-		{
+		else if (storage_ && type() == typeid(T)) {
 			return storage_->get();
 		}
 #endif
@@ -255,10 +258,6 @@ constexpr T* cast(Any* any) noexcept {
 template <class T, class... Args>
 Any any(Args&&... args) noexcept(isNothrowConstructible<Any, InPlaceType<T>, Args...>) {
 	return Any(kInPlaceType<T>, RB_FWD(args)...);
-}
-
-constexpr void swap(Any& lhs, Any& rhs) noexcept {
-	lhs.swap(rhs);
 }
 
 inline std::ostream& operator<<(std::ostream& os, Any const& any) {

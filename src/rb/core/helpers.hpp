@@ -12,6 +12,8 @@
 /// Replacement for annoying `noexcept(noexcept(expr))`.
 #define RB_NOEXCEPT_LIKE(...) noexcept(noexcept(__VA_ARGS__))
 
+// NOLINTBEGIN(bugprone-macro-parentheses)
+
 ///
 #define RB_DISABLE_COPY(T) \
 	T(T const&) = delete;  \
@@ -21,6 +23,8 @@
 #define RB_DISABLE_MOVE(T)    \
 	T(T&&) noexcept = delete; \
 	T& operator=(T&&) noexcept = delete;
+
+// NOLINTEND(bugprone-macro-parentheses)
 
 ///
 #define RB_DISABLE_COPY_MOVE(T) \

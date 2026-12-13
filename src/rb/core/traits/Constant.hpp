@@ -77,7 +77,7 @@ inline namespace traits {
 		using value_type = decltype(v);
 		using type = Constant;
 
-		constexpr operator value_type() const noexcept { // NOLINT(google-explicit-constructor)
+		constexpr operator value_type() const noexcept { // NOLINT(*-explicit-constructor)
 			return Constant::value;
 		}
 

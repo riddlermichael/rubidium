@@ -91,42 +91,42 @@ elseif(UNIX)
 endif()
 
 # compile options
-if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.24")
-    set(CMAKE_COLOR_DIAGNOSTICS ON)
-else()
-    if(COMPILER_GCC)
-        target_compile_options(${LIB} PRIVATE -fdiagnostics-color=always)
-    elseif(COMPILER_CLANG)
-        target_compile_options(${LIB} PRIVATE -fcolor-diagnostics)
-    endif()
-endif()
+set(CMAKE_COLOR_DIAGNOSTICS ON)
 
 if(COMPILER_GCC)
-    target_compile_options(${LIB} PRIVATE -pedantic)
-    target_compile_options(${LIB} PRIVATE -Wall)
-    target_compile_options(${LIB} PRIVATE -Wextra)
-    target_compile_options(${LIB} PRIVATE -Wpadded)
-    target_compile_options(${LIB} PRIVATE -Wshadow=local)
+    target_compile_options(
+        ${LIB}
+        PRIVATE -fstrict-enums -pedantic -Wall -Wextra -Wpadded -Wshadow=local
+    )
 
-    target_compile_options(${LIB} PRIVATE -Wno-nonnull-compare)
-    target_compile_options(${LIB} PRIVATE -Wno-parentheses)
-    target_compile_options(${LIB} PRIVATE -Wno-unknown-pragmas)
+    target_compile_options(${LIB} PRIVATE -Wno-nonnull-compare -Wno-parentheses -Wno-unknown-pragmas)
 
-    target_compile_options(${LIB} PRIVATE -fanalyzer -Wno-analyzer-use-of-uninitialized-value)
-    target_compile_options(${LIB} PRIVATE -fstrict-enums)
+    if(NOT USE_TIDY)
+        target_compile_options(${LIB} PRIVATE -fanalyzer -Wno-analyzer-use-of-uninitialized-value)
+    endif()
 elseif(COMPILER_CLANG)
-    target_compile_options(${LIB} PRIVATE -pedantic)
-    target_compile_options(${LIB} PRIVATE -Wall)
-    target_compile_options(${LIB} PRIVATE -Wextra)
-    target_compile_options(${LIB} PRIVATE -Wpadded)
-    target_compile_options(${LIB} PRIVATE -Wshadow -Wshadow-uncaptured-local)
-    target_compile_options(${LIB} PRIVATE -Wshadow-field -Wshadow-field-in-constructor-modified)
-    target_compile_options(${LIB} PRIVATE -Wthread-safety)
+    target_compile_options(
+        ${LIB}
+        PRIVATE
+            -pedantic
+            -Wall
+            -Wextra
+            -Wpadded
+            -Wshadow
+            -Wshadow-field
+            -Wshadow-field-in-constructor-modified
+            -Wshadow-uncaptured-local
+            -Wthread-safety
+    )
 
-    target_compile_options(${LIB} PRIVATE -Wno-gnu-statement-expression-from-macro-expansion)
-    target_compile_options(${LIB} PRIVATE -Wno-language-extension-token)
-    target_compile_options(${LIB} PRIVATE -Wno-logical-op-parentheses)
-    target_compile_options(${LIB} PRIVATE -Wno-unknown-pragmas)
+    target_compile_options(
+        ${LIB}
+        PRIVATE
+            -Wno-gnu-statement-expression-from-macro-expansion
+            -Wno-language-extension-token
+            -Wno-logical-op-parentheses
+            -Wno-unknown-pragmas
+    )
 
     if(COMPILER_CLANG_MSVC)
         target_compile_options(${LIB} PRIVATE /EHsc)
@@ -135,9 +135,7 @@ elseif(COMPILER_MSVC)
     cmake_host_system_information(RESULT NUMBER_OF_LOGICAL_CORES QUERY NUMBER_OF_LOGICAL_CORES)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP${NUMBER_OF_LOGICAL_CORES}")
 
-    target_compile_options(${LIB} PRIVATE /analyze)
-    target_compile_options(${LIB} PRIVATE /EHsc)
-    target_compile_options(${LIB} PRIVATE /Wall)
+    target_compile_options(${LIB} PRIVATE /analyze /EHsc /Wall)
 
     target_compile_options(${LIB} PRIVATE /wd4068) # unknown pragma
     target_compile_options(${LIB} PRIVATE /wd4296) # expression is always false
